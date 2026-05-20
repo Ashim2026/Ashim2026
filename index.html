@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>তথ্য ভান্ডার - বাংলাদেশের সকল জরুরি তথ্য</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bd-green: #006a4e;
+            --bd-red: #f42a41;
+            --gold-stroke: #ffd700;
+            --text-white: #ffffff;
+            --tv-blue: #2563eb;
+            --result-purple: #6d28d9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top Header & Stylish Logo */
+        header {
+            background-color: var(--bd-green);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--bd-red);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            flex-wrap: wrap;
+            gap: 15px;
+            position: relative;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Galada', cursive;
+            font-size: 42px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffdde1, #ee9ca7, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 1.5px var(--gold-stroke);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        /* Widgets Area */
+        .widgets {
+            display: flex;
+            gap: 15px;
+            color: var(--text-white);
+            font-size: 15px;
+            font-weight: 600;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .widget-item {
+            background: rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Live User Counter Widget Style */
+        .counter-widget {
+            background: linear-gradient(135deg, #e11d48, #9f1239);
+            border: 1px solid #fda4af;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+
+        /* Prayer Live Container & Dropdown Mechanics */
+        .prayer-live-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .prayer-live-widget {
+            background: #0f172a;
+            border: 2px solid #2563eb;
+            box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
+            padding: 5px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.3s;
+        }
+
+        .prayer-live-widget:hover {
+            background: #1e293b;
+        }
+
+        .current-prayer-text {
+            color: #22c55e;
+            font-weight: 700;
+            text-shadow: 0 0 5px rgba(34, 197, 94, 0.4);
+        }
+
+        .prayer-name-highlight {
+            color: #2563eb;
+            font-weight: 700;
+            background: #ffffff;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .countdown-live-clock {
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            color: #ef4444;
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+        }
+
+        .prayer-dropdown-list {
+            position: absolute;
+            top: 110%;
+            left: 0;
+            width: 100%;
+            min-width: 260px;
+            background: #0f172a;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            padding: 10px 0;
+            display: none;
+            flex-direction: column;
+            z-index: 999;
+            animation: fadeInDropdown 0.3s ease;
+        }
+
+        .prayer-live-container:hover .prayer-dropdown-list,
+        .prayer-live-container.active .prayer-dropdown-list {
+            display: flex;
+        }
+
+        @keyframes fadeInDropdown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .prayer-time-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Calibri', 'Hind Siliguri', sans-serif;
+            font-size: 15px;
+            color: #cbd5e1;
+        }
+
+        .prayer-time-row:last-child { border-bottom: none; }
+        .prayer-time-row.active-row { background: rgba(34, 197, 94, 0.15); color: #22c55e; font-weight: bold; }
+        .prayer-time-row .p-name { font-family: 'Hind Siliguri', sans-serif; }
+        .prayer-time-row .p-time { font-family: 'Calibri', sans-serif; font-weight: bold; }
+
+        /* Notice Section */
+        .notice-container {
+            display: flex;
+            background-color: #fff;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            align-items: center;
+            height: 45px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .notice-title {
+            background-color: var(--bd-red);
+            color: var(--text-white);
+            padding: 0 30px 0 20px;
+            font-weight: bold;
+            font-size: 18px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            position: relative;
+            clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%);
+            z-index: 2;
+        }
+
+        .notice-ticker { flex: 1; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+        .notice-ticker marquee { font-size: 18px; color: var(--bd-green); font-weight: 600; }
+
+        /* Main Wrapper */
+        .main-wrapper { max-width: 1200px; margin: 30px auto; padding: 0 20px; flex: 1; width: 100%; }
+
+        /* Auth Container */
+        .auth-card {
+            background: #fff; max-width: 450px; margin: 30px auto; padding: 35px;
+            border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 5px solid var(--bd-green);
+        }
+
+        .auth-card h2 { text-align: center; color: var(--bd-green); margin-bottom: 25px; font-size: 26px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 16px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; transition: 0.3s; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--bd-green); outline: none; box-shadow: 0 0 5px rgba(0,106,78,0.2); }
+
+        .auth-btn {
+            width: 100%; padding: 12px; background-color: var(--bd-green); color: white;
+            border: none; border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .auth-btn:hover { background-color: #00523c; }
+        .btn-danger { background-color: var(--bd-red); }
+        .btn-danger:hover { background-color: #c31e30; }
+
+        .auth-links { margin-top: 20px; display: flex; justify-content: space-between; font-size: 14px; }
+        .auth-links a { color: var(--bd-red); text-decoration: none; font-weight: 600; cursor: pointer; }
+
+        /* Dashboard Window */
+        .dashboard-window { display: none; animation: fadeInWindow 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        @keyframes fadeInWindow { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Welcome Message Box */
+        .welcome-box {
+            background: linear-gradient(135deg, var(--bd-green), #004d38); color: white;
+            padding: 25px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .welcome-box h3 { margin-bottom: 10px; font-size: 24px; }
+        .welcome-box p { font-size: 16px; line-height: 1.6; opacity: 0.9; margin-bottom: 15px; }
+        .account-controls { display: flex; gap: 15px; flex-wrap: wrap; }
+        .control-btn { padding: 8px 16px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
+        .btn-logout { background-color: #fff; color: var(--bd-green); }
+        .btn-del-acc { background-color: var(--bd-red); color: #fff; }
+
+        /* Grid Categories Layout */
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .category-card { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center; cursor: pointer; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s; border: 2px solid #e0e0e0; }
+        .category-card:hover { transform: scale(1.08); box-shadow: 0 10px 25px rgba(0,0,0,0.15); border-color: var(--bd-red); }
+
+        .image-frame { width: 100%; aspect-ratio: 1 / 1; background-color: #ffffff; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 12px; }
+        .image-frame img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 2; }
+        .image-frame i { font-size: 60px; color: #e5e7eb; position: absolute; z-index: 1; }
+
+        .category-name { background-color: var(--bd-green); color: var(--text-white); padding: 12px 5px; font-size: 18px; font-weight: 700; position: relative; z-index: 3; }
+        .category-card:hover .category-name { background-color: var(--bd-red); }
+
+        /* Contact & Suggestion Form Styling */
+        .contact-section-card {
+            background: #ffffff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            padding: 30px; margin-top: 40px; border-top: 5px solid var(--bd-green);
+        }
+        .contact-section-card h3 { color: var(--bd-green); font-size: 24px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .contact-section-card p { font-size: 15px; color: #666; margin-bottom: 20px; }
+        .contact-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .contact-form-grid { grid-template-columns: 1fr; } }
+        
+        /* Dynamic Content View Window */
+        .inner-content-window { display: none; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin-top: 20px; animation: slideIn 0.5s ease forwards; border-left: 6px solid var(--bd-red); }
+
+        /* --- Panels Common Animations --- */
+        .newspaper-panel-window { display: none; background: #ffffff; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 25px; margin-top: 25px; border-top: 6px solid var(--bd-red); animation: slideIn 0.5s ease forwards; }
+        .news-tabs-container { display: flex; gap: 10px; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .news-tab-btn { padding: 10px 20px; border: none; background: #f0f2f5; color: #555; font-weight: bold; font-size: 16px; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+        .news-tab-btn.active-tab { background: var(--bd-green); color: white; }
+        .news-tab-btn.tv-active-tab { background: var(--tv-blue) !important; color: white !important; }
+        .news-tab-content { display: none; }
+        .news-tab-content.active-content { display: block; }
+        
+        .section-divider-title { font-size: 19px; color: #1e293b; border-left: 5px solid var(--bd-red); padding-left: 10px; margin: 25px 0 15px 0; font-weight: 700; }
+        .newspaper-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 15px; }
+        
+        /* --- Premium Brand Cards --- */
+        .paper-logo-card {
+            background: #ffffff; border: 1px solid #e2e8f0; padding: 8px; text-align: center;
+            border-radius: 8px; color: #1e293b; text-decoration: none; transition: all 0.3s ease;
+            display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .paper-logo-card:hover { border-color: var(--bd-green); transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,106,78,0.15); }
+        .tv-panel-window .paper-logo-card:hover { border-color: var(--tv-blue); box-shadow: 0 6px 15px rgba(37, 99, 235, 0.2); }
+
+        .paper-logo-holder {
+            width: 100%; height: 48px; display: flex; align-items: center; justify-content: center;
+            border-radius: 6px; font-size: 15px; font-weight: bold; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.15); padding: 4px; line-height: 1.2;
+        }
+
+        /* Identities Colors & Gradients */
+        .bg-prothomalo { background: linear-gradient(135deg, #f42a41, #c31e30); font-family: 'Galada', cursive; font-size: 18px; }
+        .bg-bdpratidin { background: linear-gradient(135deg, #006a4e, #004d38); }
+        .bg-kalerkantho { background: linear-gradient(135deg, #1e3a8a, #0f172a); }
+        .bg-jugantor { background: linear-gradient(135deg, #b45309, #78350f); }
+        .bg-ittefaq { background: linear-gradient(135deg, #0284c7, #0369a1); font-family: 'Galada', cursive; }
+        .bg-samakal { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+        .bg-amadershomoy { background: linear-gradient(135deg, #059669, #064e3b); }
+        .bg-manabzamin { background: linear-gradient(135deg, #db2777, #9d174d); }
+        .bg-bhorerkagoj { background: linear-gradient(135deg, #ea580c, #9a3412); }
+        .bg-online-news { background: linear-gradient(135deg, #0284c7, #0f172a); }
+        .bg-generic-news { background: linear-gradient(135deg, #64748b, #475569); }
+        .bg-regional-news { background: linear-gradient(135deg, #0d9488, #115e59); font-size: 13px; }
+        .bg-english-news { background: linear-gradient(135deg, #1e293b, #0f172a); font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 14px; }
+        .bg-intl-news { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+        
+        /* TV Specific Gradients */
+        .bg-tv-news { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .bg-tv-ent { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .bg-tv-music { background: linear-gradient(135deg, #db2777, #c026d3); }
+        .bg-tv-sports { background: linear-gradient(135deg, #059669, #047857); }
+        .bg-tv-ind-news { background: linear-gradient(135deg, #ea580c, #c2410c); }
+        .bg-tv-ind-ent { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+        .bg-tv-hindi { background: linear-gradient(135deg, #0369a1, #0f172a); }
+        .bg-tv-intl { background: linear-gradient(135deg, #4b5563, #1f2937); }
+
+        .paper-title-text { font-size: 12px; font-weight: 700; color: #334155; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .paper-logo-card:hover .paper-title-text { color: var(--bd-green); }
+        .tv-panel-window .paper-logo-card:hover .paper-title-text { color: var(--tv-blue); }
+
+        @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Footer Contacts */
+        footer { background-color: #1a1a1a; color: white; padding: 25px 20px; text-align: center; border-top: 4px solid var(--bd-red); width: 100%; position: relative; z-index: 10; }
+        .contact-bar { display: flex; justify-content: center; gap: 25px; margin-bottom: 15px; flex-wrap: wrap; }
+        .contact-btn { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 30px; color: white; text-decoration: none; font-weight: bold; font-size: 16px; transition: 0.3s; }
+        .btn-phone { background-color: var(--bd-red); }
+        .btn-whatsapp { background-color: #25D366; }
+        .contact-btn:hover { opacity: 0.9; transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="location.reload()">তথ্য ভান্ডার</div>
+        <div class="widgets">
+            <div class="widget-item counter-widget">
+                <i class="fa-solid fa-users-viewfinder"></i> 
+                <span>লাইভ ভিজিটর: <span id="live-user-count" style="font-weight: bold; color: yellow;">১,২৪৮</span> জন</span>
+            </div>
+
+            <div class="prayer-live-container" id="prayer-container-wrap" onclick="togglePrayerDropdown(event)">
+                <div class="prayer-live-widget" id="prayer-live-box">
+                    <span class="current-prayer-text"><i class="fa-solid fa-clock"></i> এখন ওয়াক্ত: <span class="prayer-name-highlight" id="current-prayer-name">লোডিং...</span></span>
+                    <span class="countdown-live-clock" id="prayer-countdown-timer">00:00:00</span>
+                </div>
+                <div class="prayer-dropdown-list" id="prayer-all-list">
+                    <div class="prayer-time-row" id="row-fajar"><span class="p-name">১. ফজর</span><span class="p-time">04:20 AM - 05:40 AM</span></div>
+                    <div class="prayer-time-row" id="row-ishrak"><span class="p-name">২. ইশরাক (সূর্যোদয়)</span><span class="p-time">05:41 AM - 11:59 AM</span></div>
+                    <div class="prayer-time-row" id="row-johar"><span class="p-name">৩. যোহর</span><span class="p-time">12:00 PM - 03:45 PM</span></div>
+                    <div class="prayer-time-row" id="row-asor"><span class="p-name">৪. আসর</span><span class="p-time">03:46 PM - 06:35 PM</span></div>
+                    <div class="prayer-time-row" id="row-magrib"><span class="p-name">৫. মাগরিব</span><span class="p-time">06:36 PM - 07:35 PM</span></div>
+                    <div class="prayer-time-row" id="row-esha"><span class="p-name">৬. এশা</span><span class="p-time">07:36 PM - 11:59 PM</span></div>
+                    <div class="prayer-time-row" id="row-tahajjut"><span class="p-name">৭. তাহাজ্জুদ (রাত)</span><span class="p-time">12:00 AM - 04:19 AM</span></div>
+                </div>
+            </div>
+            
+            <div class="widget-item"><i class="fa-regular fa-calendar-days"></i> <span id="live-date">তারিখ লোড হচ্ছে...</span></div>
+            <div class="widget-item"><i class="fa-solid fa-clock"></i> <span id="live-clock">--:--:-- --</span></div>
+        </div>
+    </header>
+
+    <div class="notice-container">
+        <div class="notice-title">নোটিশ</div>
+        <div class="notice-ticker">
+            <marquee behavior="scroll" direction="left" scrollamount="6">
+                স্বাগতম "তথ্য ভান্ডার" ওয়েবসাইটে। এখানে বাংলাদেশের সকল জরুরি বিভাগের তথ্য সাজানো থাকবে। নিজের তথ্য সুরক্ষিত রেখে ড্যাশবোর্ডটি ব্যবহার করুন।
+            </marquee>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+
+        <div class="auth-card" id="reg-window" style="display: none;">
+            <h2>ব্যবহারকারী রেজিস্ট্রেশন</h2>
+            <form onsubmit="handleRegistration(event)">
+                <div class="form-group">
+                    <label>আপনার নাম:</label>
+                    <input type="text" id="reg-name" required placeholder="সম্পূর্ণ নাম লিখুন">
+                </div>
+                <div class="form-group">
+                    <label>মোবাইল নাম্বার:</label>
+                    <input type="tel" id="reg-phone" required placeholder="01XXXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label>সিকিউরিটি পিন (Password):</label>
+                    <input type="password" id="reg-pin" required placeholder="৪ বা ৬ ডিজিটের পিন">
+                </div>
+                <button type="submit" class="auth-btn">রেজিস্ট্রেশন সম্পন্ন করুন</button>
+            </form>
+            <div class="auth-links">
+                <a onclick="switchAuth('login')">ইতিমধ্যে অ্যাকাউন্ট আছে? লগইন করুন</a>
+            </div>
+        </div>
+
+        <div class="auth-card" id="login-window" style="display: none;">
+            <h2>তথ্য ভান্ডারে লগইন</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>মোবাইল নাম্বার:</label>
+                    <input type="tel" id="login-phone" required placeholder="01XXXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label>সিকিউরিটি পিন (PIN):</label>
+                    <input type="password" id="login-pin" required placeholder="আপনার পিন লিখুন">
+                </div>
+                <button type="submit" class="auth-btn">লগইন করুন</button>
+            </form>
+            <div class="auth-links">
+                <a onclick="switchAuth('reg')">নতুন অ্যাকাউন্ট তৈরি করুন</a>
+                <a onclick="alert('পিন রিসেট করতে নিচে দেওয়া প্রধান নাম্বারে যোগাযোগ করুন।')">পিন ভুলে গেছেন?</a>
+            </div>
+        </div>
+
+        <div class="dashboard-window" id="dashboard-window">
+            
+            <div class="welcome-box">
+                <h3>প্রিয় <span id="user-display-name">ব্যবহারকারী</span>, আসসালামু আলাইকুম!</h3>
+                <p>আমাদের "তথ্য ভান্ডার" প্ল্যাটফর্মে আপনাকে স্বাগতম। নিচে সাজানো তালিকা থেকে আপনার প্রয়োজনীয় বিভাগে ক্লিক করে তথ্য অনুসন্ধান করতে পারেন।</p>
+                <div class="account-controls">
+                    <button class="control-btn btn-logout" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> লগআউট</button>
+                    <button class="control-btn btn-del-acc" onclick="handleDeleteAccount()"><i class="fa-solid fa-trash-can"></i> অ্যাকাউন্ট ডিলিট করুন</button>
+                </div>
+            </div>
+
+            <div class="category-grid">
+                <div class="category-card" onclick="openCategory('আইন-শৃঙ্খলা বাহিনী')">
+                    <div class="image-frame">
+                        <img src="police_badge.jpeg" alt="আইন-শৃঙ্খলা বাহিনী" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="category-name">১. আইন-শৃঙ্খলা বাহিনী</div>
+                </div>
+
+                <div class="category-card" onclick="openCategory('হাসপাতাল')">
+                    <div class="image-frame">
+                        <img src="https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?q=80&w=400" alt="হাসপাতাল" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-hospital"></i>
+                    </div>
+                    <div class="category-name">২. hospital</div>
+                </div>
+
+                <div class="category-card" onclick="openCategory('ফায়ার সার্ভিস')">
+                    <div class="image-frame">
+                        <img src="fire-flame-in-circle1790.logowik.com.webp" alt="ফায়ার সার্ভিস" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-fire-extinguisher"></i>
+                    </div>
+                    <div class="category-name">৩. ফায়ার সার্ভিস</div>
+                </div>
+
+                <div class="category-card" onclick="openCategory('ধর্মীয় প্রতিষ্ঠান')">
+                    <div class="image-frame">
+                        <img src="religious_building.jpeg" alt="ধর্মীয় প্রতিষ্ঠান" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-mosque"></i>
+                    </div>
+                    <div class="category-name">৪. ধর্মীয় প্রতিষ্ঠান</div>
+                </div>
+
+                <div class="category-card" onclick="openCategory('সাংবাদিক')">
+                    <div class="image-frame">
+                        <img src="microphone.jpg" alt="সাংবাদিক" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                    </div>
+                    <div class="category-name">৫. সাংবাদিক</div>
+                </div>
+
+                <div class="category-card" onclick="openNewspaperWindow()">
+                    <div class="image-frame">
+                        <img src="newspaper.jpeg" alt="সংবাদ পত্র" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-newspaper"></i>
+                    </div>
+                    <div class="category-name">৬. সংবাদ পত্র (১০০+)</div>
+                </div>
+
+                <div class="category-card" onclick="openCategory('অ্যাম্বুলেন্স')">
+                    <div class="image-frame">
+                        <img src="ambulance.jpeg" alt="অ্যাম্বুলেন্স" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-truck-medical"></i>
+                    </div>
+                    <div class="category-name">৭. অ্যাম্বুলেন্স</div>
+                </div>
+
+                <div class="category-card" onclick="openCategory('তথ্য বাতায়ন')">
+                    <div class="image-frame">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1041/1041874.png" alt="তথ্য বাতায়ন" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <div class="category-name">৮. তথ্য বাতায়ন</div>
+                </div>
+
+                <div class="category-card" onclick="openExamResult()">
+                    <div class="image-frame">
+                        <img src="unnamed.png" alt="EXMA RESULT" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-graduation-cap" style="color: var(--result-purple); position: absolute; z-index: 1; font-size: 60px;"></i>
+                    </div>
+                    <div class="category-name" style="background-color: var(--result-purple);">৯. EXMA RESULT</div>
+                </div>
+
+                <div class="category-card" onclick="openTvWindow()">
+                    <div class="image-frame">
+                        <img src="tv_frame.png" alt="টেলিভিশন" onerror="this.style.display='none'">
+                        <i class="fa-solid fa-tv" style="color: var(--tv-blue); position: absolute; z-index: 1;"></i>
+                    </div>
+                    <div class="category-name" style="background-color: var(--tv-blue);">১০. টেলিভিশন</div>
+                </div>
+            </div>
+
+            <div class="newspaper-panel-window tv-panel-window" id="tv-panel-window" style="border-top-color: var(--tv-blue);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="color: var(--tv-blue); font-size: 24px;"><i class="fa-solid fa-desktop"></i> গলোবাল লাইভ টেলিভিশন নেটওয়ার্ক</h3>
+                    <button class="control-btn btn-del-acc" style="padding: 6px 12px;" onclick="document.getElementById('tv-panel-window').style.display='none'">উইন্ডো বন্ধ করুন</button>
+                </div>
+                <div class="news-tabs-container">
+                    <button class="news-tab-btn tv-active-tab" onclick="switchTvTab('bd-news', this)">বিডি নিউজ</button>
+                    <button class="news-tab-btn" onclick="switchTvTab('bd-ent', this)">বিডি বিনোদন ও গান</button>
+                    <button class="news-tab-btn" onclick="switchTvTab('ind-bangla', this)">ইন্ডিয়ান বাংলা</button>
+                    <button class="news-tab-btn" onclick="switchTvTab('hindi-ch', this)">হিন্দি চ্যানেল</button>
+                    <button class="news-tab-btn" onclick="switchTvTab('intl-sports', this)">খেলাধুলা ও আন্তর্জাতিক</button>
+                </div>
+                <div class="news-tab-content active-content" id="bd-news">
+                    <div class="section-divider-title" style="border-left-color: var(--tv-blue);">বাংলাদেশের ২৪ ঘণ্টা সচল সংবাদ চ্যানেলসমূহ:</div>
+                    <div class="newspaper-list-grid">
+                        <a href="https://www.somoynews.tv/live" target="_blank" class="paper-logo-card"><div class="paper-logo-holder bg-tv-news">সময় টিভি</div><div class="paper-title-text">সময় টিভি লাইভ</div></a>
+                        <a href="https://www.jamuna.tv/live" target="_blank" class="paper-logo-card"><div class="paper-logo-holder bg-tv-news">যমুনা টিভি</div><div class="paper-title-text">যমুনা টিভি লাইভ</div></a>
+                        <a href="https://www.independent24.com/live" target="_blank" class="paper-logo-card"><div class="paper-logo-holder bg-tv-news">ইন্ডিপেন্ডেন্ট</div><div class="paper-title-text">ইন্ডিপেন্ডেন্ট লাইভ</div></a>
+                        <a href="https://www.news24bd.tv/live" target="_blank" class="paper-logo-card"><div class="paper-logo-holder bg-tv-news">নিউজ২৪</div><div class="paper-title-text">নিউজ২৪ লাইভ</div></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="newspaper-panel-window" id="newspaper-panel-window">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="color: var(--bd-green); font-size: 24px;"><i class="fa-solid fa-newspaper"></i> সংবাদপত্র তথ্য বাতায়ন (১০০+ সচল পোর্টাল)</h3>
+                    <button class="control-btn btn-del-acc" style="padding: 6px 12px;" onclick="document.getElementById('newspaper-panel-window').style.display='none'">উইন্ডো বন্ধ করুন</button>
+                </div>
+                <div class="news-tabs-container">
+                    <button class="news-tab-btn active-tab" onclick="switchNewsTab('national-bangla', this)">জাতীয় বাংলা পত্রিকা</button>
+                    <button class="news-tab-btn" onclick="switchNewsTab('online-portals', this)">শীর্ষ অনলাইন নিউজ</button>
+                </div>
+                <div class="news-tab-content active-content" id="national-bangla">
+                    <div class="newspaper-list-grid">
+                        <a href="https://www.prothomalo.com" target="_blank" class="paper-logo-card"><div class="paper-logo-holder bg-prothomalo">প্রথম আলো</div><div class="paper-title-text">প্রথম আলো</div></a>
+                        <a href="https://www.bd-pratidin.com" target="_blank" class="paper-logo-card"><div class="paper-logo-holder bg-bdpratidin">প্রতিদিন</div><div class="paper-title-text">বাংলাদেশ প্রতিদিন</div></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inner-content-window" id="content-view-window">
+                <h3 id="selected-category-title" style="color: var(--bd-green); font-size: 24px; margin-bottom: 15px;"></h3>
+                <p style="font-size: 17px; color:#333; margin-bottom: 20px; line-height: 1.6;">
+                    এই বিভাগের মূল ডাটাবেজ লোড হচ্ছে। আপনার কোনো প্রকার ব্যক্তিগত তথ্য অন্য কোনো থার্ডপার্টি অ্যাপ বা গ্রুপে আদান-প্রদান করা হচ্ছে না।
+                </p>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button class="auth-btn btn-danger" style="width: auto; padding: 10px 20px;" onclick="document.getElementById('content-view-window').style.display='none'">বন্ধ করুন</button>
+                </div>
+            </div>
+
+            <div class="contact-section-card">
+                <h3><i class="fa-solid fa-comment-dots"></i> মতামত, পরামর্শ ও অভিযোগ বক্স</h3>
+                <p>আমাদের সেবা উন্নত করতে আপনার মূল্যবান মতামত, পরামর্শ বা যেকোনো অভিযোগ নিচে লিখে পাঠান। সরাসরি অ্যাডমিনের কাছে আপনার বার্তা পৌঁছে যাবে।</p>
+                
+                <form onsubmit="handleUserMessage(event)">
+                    <div class="contact-form-grid">
+                        <div class="form-group">
+                            <label>আপনার নাম:</label>
+                            <input type="text" id="msg-user-name" required placeholder="আপনার নাম লিখুন">
+                        </div>
+                        <div class="form-group">
+                            <label>ইমেইল বা মোবাইল নাম্বার:</label>
+                            <input type="text" id="msg-user-contact" required placeholder="Email অথবা 01XXXXXXXXX">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>আপনার মেসেজ / মতামত / অভিযোগ:</label>
+                        <textarea id="msg-text" required placeholder="এখানে বিস্তারিত গুছিয়ে লিখুন..."></textarea>
+                    </div>
+                    <button type="submit" class="auth-btn" style="background-color: #0d9488;"><i class="fa-solid fa-paper-plane"></i> বার্তা পাঠান</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <div class="contact-bar">
+            <a href="tel:01623482349" class="contact-btn btn-phone">
+                <i class="fa-solid fa-phone-volume"></i> কল করুন: 01623482349
+            </a>
+            <a href="https://wa.me/qr/JH5SU4ILC4EPK1" target="_blank" class="contact-btn btn-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i> সরাসরি হোয়াটসঅ্যাপে যোগাযোগ
+            </a>
+        </div>
+        <p>&copy; ২০২৬ তথ্য ভান্ডার | সর্বস্বত্ব সংরক্ষিত।</p>
+    </footer>
+
+    <script>
+        function togglePrayerDropdown(event) {
+            event.stopPropagation();
+            const container = document.getElementById('prayer-container-wrap');
+            container.classList.toggle('active');
+        }
+
+        document.addEventListener('click', function() {
+            document.getElementById('prayer-container-wrap').classList.remove('active');
+        });
+
+        // LIVE REAL-TIME VISITOR COUNT SIMULATION
+        function initLiveUserCounter() {
+            let baseCount = localStorage.getItem('site_total_visitors');
+            if (!baseCount) {
+                baseCount = Math.floor(Math.random() * (1500 - 1000 + 1)) + 1000;
+            } else {
+                baseCount = parseInt(baseCount) + 1;
+            }
+            localStorage.setItem('site_total_visitors', baseCount);
+            
+            function updateDisplay() {
+                let flux = Math.floor(Math.random() * (5 - (-3) + 1)) + (-3); 
+                let currentLive = baseCount + flux;
+                document.getElementById('live-user-count').innerText = currentLive.toLocaleString('bn-BD');
+            }
+            updateDisplay();
+            setInterval(updateDisplay, 4000);
+        }
+
+        // HANDLES FEEDBACK AND REDIRECTS SECURELY
+        function handleUserMessage(e) {
+            e.preventDefault();
+            const name = document.getElementById('msg-user-name').value.trim();
+            const contact = document.getElementById('msg-user-contact').value.trim();
+            const msg = document.getElementById('msg-text').value.trim();
+            
+            if(!name || !contact || !msg) {
+                alert('অনুগ্রহ করে সবগুলো ঘর পূরণ করুন!');
+                return;
+            }
+
+            const whatsappText = `*নতুন তথ্য ভান্ডার মেসেজ*%0A*নাম:* ${name}%0A*যোগাযোগ:* ${contact}%0A*মেসেজ:* ${msg}`;
+            const adminWhatsApp = "8801623482349"; 
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${adminWhatsApp}&text=${whatsappText}`;
+            
+            alert('ধন্যবাদ! আপনার বার্তাটি সফলভাবে প্রসেস হয়েছে। এখন এটি অ্যাডমিনের হোয়াটসঅ্যাপে সাবমিট হবে।');
+            window.open(whatsappUrl, '_blank');
+            document.getElementById('msg-text').value = '';
+        }
+
+        // REDIRECTS SAME TAB FOR EXAM RESULTS
+        function openExamResult() {
+            window.location.href = "https://eboardresults.com/v2/home";
+        }
+
+        function updateLivePrayerAndCountdown() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTimeInMinutes = (currentHour * 60) + currentMinute;
+
+            const prayers = [
+                { id: "row-fajar", name: "ফজর", start: 260, end: 340, nextName: "যোহর", nextStart: 720 },
+                { id: "row-ishrak", name: "ইশরাক/সূর্যোদয়", start: 341, end: 719, nextName: "যোহর", nextStart: 720 },
+                { id: "row-johar", name: "যোহর", start: 720, end: 945, nextName: "আসর", nextStart: 946 },
+                { id: "row-asor", name: "আসর", start: 946, end: 1115, nextName: "মাগরিব", nextStart: 1116 },
+                { id: "row-magrib", name: "মাগরিব", start: 1116, end: 1175, nextName: "এশা", nextStart: 1176 },
+                { id: "row-esha", name: "এশা", start: 1176, end: 1439, nextName: "ফজর", nextStart: 1700 },
+                { id: "row-tahajjut", name: "তাহাজ্জুদ/রাত", start: 0, end: 259, nextName: "ফজর", nextStart: 260 }
+            ];
+
+            let activePrayer = prayers[prayers.length - 1]; 
+            for (let i = 0; i < prayers.length; i++) {
+                document.getElementById(prayers[i].id).classList.remove('active-row');
+                if (currentTimeInMinutes >= prayers[i].start && currentTimeInMinutes <= prayers[i].end) {
+                    activePrayer = prayers[i];
+                }
+            }
+
+            document.getElementById(activePrayer.id).classList.add('active-row');
+            document.getElementById('current-prayer-name').innerText = activePrayer.name;
+
+            let targetMinutes = activePrayer.nextStart;
+            let currentSeconds = now.getSeconds();
+            let diffInSeconds = ((targetMinutes * 60) - ((currentHour * 60 * 60) + (currentMinute * 60) + currentSeconds));
+            
+            if (diffInSeconds < 0) { diffInSeconds += (24 * 60 * 60); }
+
+            let hrs = Math.floor(diffInSeconds / 3600);
+            let mins = Math.floor((diffInSeconds % 3600) / 60);
+            let secs = diffInSeconds % 60;
+
+            hrs = hrs < 10 ? '0' + hrs : hrs;
+            mins = mins < 10 ? '0' + mins : mins;
+            secs = secs < 10 ? '0' + secs : secs;
+
+            document.getElementById('prayer-countdown-timer').innerText = hrs + ":" + mins + ":" + secs;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            hours = hours < 10 ? '0' + hours : hours;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            
+            const clockEl = document.getElementById('live-clock');
+            if (clockEl) clockEl.innerText = hours + ':' + minutes + ':' + seconds + ' ' + ampm;
+            
+            updateLivePrayerAndCountdown();
+        }
+        setInterval(updateClock, 1000);
+
+        function updateCalendar() {
+            const now = new Date();
+            const daysBangla = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+            const monthsBangla = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            document.getElementById('live-date').innerText = " | ইং: " + now.getDate() + " " + monthsBangla[now.getMonth()] + " " + now.getFullYear() + ", " + daysBangla[now.getDay()];
+        }
+
+        window.onload = function() {
+            updateClock(); 
+            updateCalendar();
+            initLiveUserCounter();
+            const loggedInUser = localStorage.getItem('activeUser');
+            if (loggedInUser && loggedInUser !== "undefined" && loggedInUser !== "") {
+                showDashboard(loggedInUser);
+            } else {
+                switchAuth('reg');
+            }
+        };
+
+        // AUTH SWITCH MECHANICS
+        function switchAuth(type) {
+            document.getElementById('dashboard-window').style.display = 'none';
+            if (type === 'reg') {
+                document.getElementById('reg-window').style.display = 'block';
+                document.getElementById('login-window').style.display = 'none';
+            } else {
+                document.getElementById('reg-window').style.display = 'none';
+                document.getElementById('login-window').style.display = 'block';
+            }
+        }
+
+        function handleRegistration(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const pin = document.getElementById('reg-pin').value.trim();
+            if(!name || !phone || !pin) return;
+            localStorage.setItem('user_name', name);
+            localStorage.setItem('user_phone', phone);
+            localStorage.setItem('user_pin', pin);
+            localStorage.setItem('activeUser', name);
+            showDashboard(name);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const phone = document.getElementById('login-phone').value.trim();
+            const pin = document.getElementById('login-pin').value.trim();
+            if (phone === localStorage.getItem('user_phone') && pin === localStorage.getItem('user_pin')) {
+                localStorage.setItem('activeUser', localStorage.getItem('user_name'));
+                showDashboard(localStorage.getItem('user_name'));
+            } else {
+                alert('ভুল তথ্য দিয়েছেন!');
+            }
+        }
+
+        function showDashboard(name) {
+            document.getElementById('reg-window').style.display = 'none';
+            document.getElementById('login-window').style.display = 'none';
+            document.getElementById('user-display-name').innerText = name;
+            document.getElementById('dashboard-window').style.display = 'block';
+        }
+
+        function handleLogout() { localStorage.removeItem('activeUser'); switchAuth('login'); }
+        function handleDeleteAccount() { if(confirm('ডিলিট করবেন?')) { localStorage.clear(); switchAuth('reg'); } }
+
+        function openNewspaperWindow() {
+            document.getElementById('content-view-window').style.display = 'none';
+            document.getElementById('tv-panel-window').style.display = 'none';
+            const newsWindow = document.getElementById('newspaper-panel-window');
+            newsWindow.style.display = 'block';
+            newsWindow.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openTvWindow() {
+            document.getElementById('content-view-window').style.display = 'none';
+            document.getElementById('newspaper-panel-window').style.display = 'none';
+            const tvWindow = document.getElementById('tv-panel-window');
+            tvWindow.style.display = 'block';
+            tvWindow.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function switchNewsTab(tabId, btnElement) {
+            const contents = document.getElementById('newspaper-panel-window').getElementsByClassName('news-tab-content');
+            for (let i = 0; i < contents.length; i++) contents[i].classList.remove('active-content');
+            const buttons = document.getElementById('newspaper-panel-window').getElementsByClassName('news-tab-btn');
+            for (let i = 0; i < buttons.length; i++) buttons[i].classList.remove('active-tab');
+            document.getElementById(tabId).classList.add('active-content');
+            btnElement.classList.add('active-tab');
+        }
+
+        function switchTvTab(tabId, btnElement) {
+            const contents = document.getElementById('tv-panel-window').getElementsByClassName('news-tab-content');
+            for (let i = 0; i < contents.length; i++) contents[i].classList.remove('active-content');
+            const buttons = document.getElementById('tv-panel-window').getElementsByClassName('news-tab-btn');
+            for (let i = 0; i < buttons.length; i++) buttons[i].classList.remove('tv-active-tab');
+            document.getElementById(tabId).classList.add('active-content');
+            btnElement.classList.add('tv-active-tab');
+        }
+
+        function openCategory(categoryName) {
+            document.getElementById('newspaper-panel-window').style.display = 'none';
+            document.getElementById('tv-panel-window').style.display = 'none';
+            const viewWindow = document.getElementById('content-view-window');
+            document.getElementById('selected-category-title').innerText = "📁 বিভাগ: " + categoryName;
+            viewWindow.style.display = 'block';
+            viewWindow.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
